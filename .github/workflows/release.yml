@@ -1,0 +1,39 @@
+# A release of the install kit for each Visual Utils version.
+#
+# The Visual Utils release workflow (private repo) commits the kit here and pushes an annotated tag v<version> whose
+# message is the release notes. This makes the GitHub release: the kit as a zip, and those notes. Nothing else writes
+# here: the only write access is that workflow's deploy key.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Make the zip and notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          git fetch --tags --force --quiet
+          git tag -l --format='%(contents)' "$TAG" > notes.md
+          [ -s notes.md ] || echo "Visual Utils $version" > notes.md
+          zip -qr "visual-utils-install-$version.zip" . -x '.git/*' -x '.github/*' -x notes.md
+          echo "ZIP=visual-utils-install-$version.zip" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" "$ZIP" --title "Visual Utils ${TAG#v}" --notes-file notes.md --verify-tag
