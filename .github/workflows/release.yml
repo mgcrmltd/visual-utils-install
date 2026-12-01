@@ -1,7 +1,8 @@
 # A release of the install kit for each Visual Utils version.
 #
 # The Visual Utils release workflow (private repo) commits the kit here and pushes an annotated tag v<version> whose
-# message is the release notes. This makes the GitHub release: the kit as a zip, and those notes. Nothing else writes
+# message is the release notes. This makes the GitHub release: the kit as a zip, the optional role solution as its
+# own download, and those notes. Nothing else writes
 # here: the only write access is that workflow's deploy key.
 name: Release
 
@@ -29,11 +30,12 @@ jobs:
           git fetch --tags --force --quiet
           git tag -l --format='%(contents)' "$TAG" > notes.md
           [ -s notes.md ] || echo "Visual Utils $version" > notes.md
-          zip -qr "visual-utils-install-$version.zip" . -x '.git/*' -x '.github/*' -x notes.md
+          # optional/ (the role as a managed solution) is a separate download, not part of the install kit
+          zip -qr "visual-utils-install-$version.zip" . -x '.git/*' -x '.github/*' -x 'optional/*' -x notes.md
           echo "ZIP=visual-utils-install-$version.zip" >> "$GITHUB_ENV"
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" "$ZIP" --title "Visual Utils ${TAG#v}" --notes-file notes.md --verify-tag
+        run: gh release create "$TAG" "$ZIP" optional/*.zip --title "Visual Utils ${TAG#v}" --notes-file notes.md --verify-tag
