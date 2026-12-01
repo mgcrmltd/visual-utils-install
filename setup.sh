@@ -91,8 +91,8 @@ cat <<EOF
 Done. The site is at $site
 
 Two steps left, in each Dataverse environment listed in $environments:
-  1. Import the read-only role: make.powerapps.com > (environment) > Solutions > Import solution
-     > MgxrmViewer_managed.zip from this kit. It adds the security role MGXRM Viewer: Read only, no write of any kind.
+  1. Create the read-only security role MGXRM Viewer: Read at Organization on the tables listed under
+     "The read-only role" in README.md, and nothing else.
   2. Power Platform admin center > Environments > (environment) > Settings > Users + permissions > Application users
      > New app user > add the app "$name Dataverse reader" (client id $reader)
      > business unit: the root one > security role: MGXRM Viewer.

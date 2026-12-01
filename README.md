@@ -37,11 +37,43 @@ In Entra ID:
    ```
 
    `<image>` and the three registry settings come with your licence: set `REGISTRY_SERVER`, `REGISTRY_USERNAME` and `REGISTRY_PASSWORD` before running the script. The setup key is in MGCRM's customer app: open your licence and choose **Get my setup key**.
-3. In each Dataverse environment, import **MgxrmViewer_managed.zip** from this kit (make.powerapps.com > Solutions > Import solution). It adds the security role **MGXRM Viewer**, which can only read: the tables the site shows, their definitions and audit history, and nothing it could change. The full list is in `privileges.txt`.
+3. In each Dataverse environment, create the read-only security role **MGXRM Viewer** (see [The read-only role](#the-read-only-role) below). Nothing is installed in your environment.
 4. Still in each environment, add **mgxrm Dataverse reader** as an application user, in the root business unit, with the **MGXRM Viewer** role. The script prints the exact steps and the client ID.
 5. Open the site and check **Read check** for each environment.
 
 To change the environments or move to a new image, edit the file or the `--image` value and run the script again. It reuses everything that already exists.
+
+## The read-only role
+
+The site reads Dataverse as the application user you add in step 4, so this role is everything it can do there. It
+only reads: the tables its pages show, their definitions, and audit history. It can't create, change, delete, assign
+or share anything.
+
+Power Platform admin center > Environments > (environment) > Settings > Users + permissions > Security roles >
+**New role**. Name it **MGXRM Viewer**, in the root business unit. Then set **Read** to **Organization** for each of
+these, and leave everything else at None:
+
+| Area | Set Read to Organization on |
+|---|---|
+| Users and teams | Business Unit, Security Role, Team, User |
+| Activities | Activity |
+| Organization | Organization |
+| Tables and columns | Entity, Attribute, Entity Relationship, Entity Key, OptionSet |
+| Apps and customizations | Model-driven App, Canvas App, Site Map, System Form, View |
+| Solutions | Solution, Publisher, Solution Component Summary |
+| Processes and plug-ins | Process, Plug-in Assembly, Plug-in Type, Sdk Message, Sdk Message Processing Step |
+| Configuration | Environment Variable Definition, Connection Reference |
+| Miscellaneous privileges | View Audit History, View Audit Summary, View Audit Partitions |
+
+Some rows share one privilege with other tables, so the editor may tick a few related rows for you (Site Map ticks the
+other customization tables, Solution ticks Solution Component). That's expected. If the new role already has
+anything else set, for example on the SharePoint tables, set it to None. `privileges.txt` lists the same privileges
+by their Dataverse names, and **Read check** on the site tells you if any Read is missing or short of Organization.
+
+**Prefer to import it?** The same role is published as a managed solution,
+[MgxrmViewer_managed.zip](https://github.com/mgcrmltd/visual-utils-install/tree/main/optional), attached to every
+release. It holds the role and nothing else, and uninstalling it removes the role. It's optional: the steps above
+give you the same role without importing anything.
 
 ## Licence
 
