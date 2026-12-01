@@ -1,0 +1,4 @@
+[
+  { "key": "prod", "name": "Production", "url": "https://yourorg.crm11.dynamics.com/" },
+  { "key": "test", "name": "Test", "url": "https://yourorg-test.crm11.dynamics.com/" }
+]
