@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # Installs or updates the mgxrm site in your Azure subscription. Safe to run again: it reuses what already exists.
+# Most people run install.sh, which asks for the values and calls this. To call it directly:
 #
-#   ./setup.sh --resource-group mgxrm --location uksouth \
-#              --image <registry>/mgxrm-site:1.0.0 --setup-key <key> \
-#              --environments environments.json [--allowed-group <group object id>] [--name mgxrm]
+#   ./setup.sh --resource-group mgxrm --location uksouth --environments environments.json \
+#              [--setup-key <key>] [--allowed-group <group object id>] [--image <image>] [--name mgxrm]
 #
 # Needs the Azure CLI, signed in (az login) to the subscription and tenant to install into, as someone who can
 # create resource groups and Entra app registrations. For a private image registry, also set
 # REGISTRY_SERVER, REGISTRY_USERNAME and REGISTRY_PASSWORD the first time. Running it again keeps the site's
-# registry login, so an upgrade needs only a new --image; set them again only to replace the login.
+# registry login; set them again only to replace the login.
 #
-# --setup-key is the key from "Get my setup key" in MGCRM's customer app. It's needed once: from then on the site
-# renews its own key every day (keys last 7 days), so running the script again doesn't need a new one.
+# --image defaults to the image named in this kit's IMAGE file, so an upgrade is: download the new kit, run again.
+# --setup-key is the key from "Get my setup key" in MGCRM's customer app. It's needed on the first install only: from
+# then on the site renews its own key every day (keys last 7 days), and running the script again keeps its key.
 set -euo pipefail
 
 name=mgxrm
@@ -35,17 +36,29 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-for required in group location image environments setup_key; do
+here=$(cd "$(dirname "$0")" && pwd)
+template="$here/main.bicep"
+[[ -n "$image" || ! -f "$here/IMAGE" ]] || image=$(tr -d '[:space:]' <"$here/IMAGE")
+
+for required in group location image environments; do
   [[ -n "${!required}" ]] || { echo "Missing --${required//_/-}. See the top of this script." >&2; exit 1; }
 done
 [[ -f "$environments" ]] || { echo "No such file: $environments" >&2; exit 1; }
 guid='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
 [[ -z "$allowed_group" || "$allowed_group" =~ $guid ]] || { echo "--allowed-group must be the group's Object ID, e.g. 3f2b8c1e-5d4a-4f6b-9c7e-2a1d0e9f8b7c" >&2; exit 1; }
 
-here=$(cd "$(dirname "$0")" && pwd)
-template="$here/main.bicep"
 echo "Subscription: $(az account show --query '[name, id]' -o tsv | paste -sd ' ' -)"
+echo "Image: $image"
 group_exists=$(az group exists --name "$group")
+
+# Licence key: the setup key on a first install; on a rerun without one, the key the site already has (it renews
+# itself from that, even once it has ended).
+if [[ -z "$setup_key" && $group_exists == true ]]; then
+  setup_key=$(az containerapp list --resource-group "$group" \
+    --query "[?name=='$name'] | [0].properties.template.containers[0].env[?name=='Licence__Key'] | [0].value" -o tsv)
+  [[ -z "$setup_key" ]] || echo "Licence: keeping the site's key"
+fi
+[[ -n "$setup_key" ]] || { echo "Missing the setup key: get it from MGCRM's customer app (open your licence > Get my setup key)." >&2; exit 1; }
 
 # Registry login: the REGISTRY_* settings when given (first install, or new ones from MGCRM); otherwise the login the
 # site already has, so an upgrade needs only a new --image. Without one, Azure couldn't pull a private image.
