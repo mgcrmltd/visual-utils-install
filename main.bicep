@@ -27,9 +27,6 @@ param dataverseAppClientId string = ''
 @description('Client id of the app registration people sign in to the site with.')
 param signInClientId string = ''
 
-@description('Object id of the Entra group whose members may use the site. Empty lets anyone in the tenant sign in.')
-param allowedGroupId string = ''
-
 @description('Licence key from the publisher. The site only reads Dataverse with a valid key for this tenant.')
 param licenceKey string = ''
 
@@ -87,7 +84,6 @@ var settings = concat([
   { name: 'Identity__ManagedIdentityClientId', value: identity.properties.clientId }
   { name: 'Entra__TenantId', value: tenantId }
   { name: 'Entra__ClientId', value: signInClientId }
-  { name: 'Entra__AllowedGroupId', value: allowedGroupId }
   { name: 'Licence__Key', value: licenceKey }
 ], environmentSettings)
 
