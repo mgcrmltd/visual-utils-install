@@ -18,75 +18,84 @@ In Entra ID:
 
 ## Before you start
 
-- **A terminal with bash and the Azure CLI.** On a Mac or Linux, your own terminal, with the
-  [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) installed and signed in with `az login` to the
-  tenant and subscription to install into. **On Windows**, use Azure Cloud Shell (see below): the scripts don't run in
-  PowerShell or the Command Prompt.
-- Rights to create a resource group and Entra app registrations.
-- From your licence in MGCRM's customer app: your **setup key** (open your licence and choose **Get my setup key**),
-  and your **registry username and password**, which let Azure download the site.
-- Optionally, an Entra security group of the people allowed to use the site. Without one, anyone in the tenant can
-  sign in. Giving a group access needs **Microsoft Entra ID P1 or P2** in your tenant (included in Microsoft 365 E3
-  and E5, for example), and rights to assign groups to an application, such as the **Application Administrator**
+You need:
+
+- **A bash terminal with the Azure CLI**, to run the kit's install script, `install.sh`:
+  - **Mac:** the Terminal app, with the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
+    installed.
+  - **Linux:** any shell with bash, with the Azure CLI installed.
+  - **Windows:** Azure Cloud Shell, a bash terminal in the Azure portal that already has the Azure CLI. `install.sh`
+    doesn't run in PowerShell or the Command Prompt.
+- **Rights** to create a resource group in the Azure subscription, and to create Entra app registrations.
+- **From your licence** in MGCRM's customer app: your **setup key** (open your licence and choose **Get my setup
+  key**), and your **registry username and password**, which let Azure download the site.
+- **Optionally, an Entra security group** of the people allowed to use the site. Without one, anyone in your tenant
+  can sign in. Giving a group access needs **Microsoft Entra ID P1 or P2** in your tenant (included in Microsoft 365
+  E3 and E5, for example), and rights to assign groups to an application, such as the **Application Administrator**
   role. Only the group's direct members get in: groups inside it don't count.
 - **One outbound address.** The site renews its licence key every day from `https://licence.mgcrm-labs.com`
   (HTTPS, port 443, outbound only). Container apps can reach the internet by default; if your network restricts
   outbound traffic, allow this address. Without it the site stops when its key ends, within 7 days.
 
-### On Windows: Azure Cloud Shell
-
-Cloud Shell is a terminal in the Azure portal, with bash and the Azure CLI, already signed in as you.
-
-1. Sign in to [portal.azure.com](https://portal.azure.com) as someone with the rights above, and open **Cloud Shell**
-   (the `>_` button at the top). Choose **Bash**.
-2. If you have more than one subscription, choose the one to install into: `az account set --subscription "<name>"`.
-3. Download and unzip this release of the kit there, into a folder named after its version:
-   ```
-   curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.3/visual-utils-install-1.2.3.zip
-   unzip -q visual-utils-install-1.2.3.zip -d visual-utils-install-1.2.3 && cd visual-utils-install-1.2.3
-   ```
-
-Then follow the steps below. To edit a file there, use Cloud Shell's editor, e.g. `code install.sh`, and save with
-Ctrl+S.
-
 ## Install
 
-1. In the folder you unzipped the kit into, copy `environments.example.json` to `environments.json`, and list your
-   Dataverse environments: a short `key` for the address bar, a `name`, and the environment `url`.
-2. Open `install.sh` and fill in the values at the top. Each one says what it is:
+1. **Get the kit.**
+   - **Mac or Linux:** download [visual-utils-install-1.2.4.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.4/visual-utils-install-1.2.4.zip) and unzip it.
+   - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
+     the top) and choose **Bash**. Then download and unzip the kit there:
+     ```
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.4/visual-utils-install-1.2.4.zip
+     unzip -q visual-utils-install-1.2.4.zip -d visual-utils-install-1.2.4
+     ```
+2. **Sign in to Azure** in your terminal, as someone with the rights above:
+   - **Mac or Linux:** `az login`.
+   - **Cloud Shell:** you're already signed in.
+
+   If you have more than one subscription, choose the one to install into:
+   `az account set --subscription "<subscription name or id>"`.
+3. **List your Dataverse environments.** In the kit's folder, copy `environments.example.json` to `environments.json`,
+   and list each environment: a short `key` for the site's address bar, a `name`, and the environment `url`.
+4. **Fill in your values** at the top of `install.sh`, in the kit's folder:
 
    | Value | What it is |
    |---|---|
    | `RESOURCE_GROUP` | A name for the Azure resource group the site goes in, e.g. `mgxrm`. Created if it doesn't exist |
    | `LOCATION` | The Azure region, e.g. `uksouth` |
-   | `ENVIRONMENTS` | The file from step 1: `environments.json` |
+   | `ENVIRONMENTS` | The file from step 3: `environments.json` |
    | `REGISTRY_USERNAME` | Your registry username, from your licence |
    | `ALLOWED_GROUP` | Optional: the Object ID of the group allowed in (Entra admin center > Groups > your group > Object ID). Leave it empty to let anyone in your tenant sign in |
 
-   The site's image is already in the kit, so there's nothing to fill in for it.
-3. Run it, and paste your setup key and registry password when it asks (they aren't shown as you paste, and aren't
-   saved anywhere):
+   The site's image is already named in the kit, so there's nothing to fill in for it.
+5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
+   Downloads:
    ```
+   cd ~/Downloads/visual-utils-install-1.2.4
    bash install.sh
    ```
-   It prints each step, then the site's address and the two steps left for you below.
-4. In each Dataverse environment, create the read-only security role **MGXRM Viewer** (see
+   In Cloud Shell:
+   ```
+   cd visual-utils-install-1.2.4
+   bash install.sh
+   ```
+   It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
+   and aren't saved anywhere. It then prints each step, the site's address, and the client ID you need in step 7.
+6. **Create the read-only role.** In each Dataverse environment, create the security role **MGXRM Viewer** (see
    [The read-only role](#the-read-only-role) below). Nothing is installed in your environment.
-5. Still in each environment, add **mgxrm Dataverse reader** as an application user, in the root business unit, with
-   the **MGXRM Viewer** role. The script prints the exact steps and the client ID.
-6. Open the site and check **Read check** for each environment.
+7. **Add the site's application user.** In each environment, add **mgxrm Dataverse reader** as an application user,
+   in the root business unit, with the **MGXRM Viewer** role. `install.sh` printed the exact steps and the client ID.
+8. **Check it.** Open the site and check **Read check** for each environment.
 
 ## Upgrading and changing settings
 
-Download the new kit into a new folder (in Cloud Shell, the commands above do that). Copy your `environments.json`
-into it, and copy your values from your old `install.sh` into the new one. Then run `bash install.sh` there and press
-Enter at both questions: the site keeps its licence key and registry login. The new image comes with the kit.
+To upgrade, get the new kit (step 1), copy your `environments.json` into its folder, fill in the same values at the
+top of its `install.sh`, and run it (step 5). Press Enter at both questions: the site keeps its licence key and
+registry login. The new version of the site comes with the kit.
 
-To change the environments, edit `environments.json` and run it again the same way. Paste a registry password only if
-MGCRM gives you new registry details; the script then replaces the login.
+To change your environments, edit `environments.json` and run `install.sh` again the same way. Paste a registry
+password only if MGCRM gives you new registry details; `install.sh` then replaces the site's login.
 
-`install.sh` calls `setup.sh`, which you can also call directly, for example from your own automation: its options
-are at the top of the file.
+`install.sh` calls `setup.sh`, also in the kit, which you can call directly, for example from your own automation.
+Its options are at the top of the file.
 
 ## The read-only role
 
@@ -134,9 +143,9 @@ To change who has access later, use Entra admin center > Enterprise apps > **mgx
 - **Properties > Assignment required**: No lets anyone in your tenant sign in again.
 
 Running `install.sh` again with `ALLOWED_GROUP` empty leaves all of this as it is, so it never opens the site up by
-itself. A site installed before version 1.2.2 kept its group in its own settings: running the script again moves
+itself. A site installed before version 1.2.2 kept its group in its own settings: running `install.sh` again moves
 that group to Entra. Running it with a different group adds that group; it doesn't remove the old one, so remove
-it under **Users and groups** (the script tells you when others are assigned). People turned away see Entra's own
+it under **Users and groups** (`install.sh` tells you when others are assigned). People turned away see Entra's own
 message, and the attempt is in your Entra sign-in logs.
 
 ## Licence
