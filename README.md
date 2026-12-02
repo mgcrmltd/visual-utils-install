@@ -40,12 +40,12 @@ You need:
 ## Install
 
 1. **Get the kit.**
-   - **Mac or Linux:** download [visual-utils-install-1.2.4.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.4/visual-utils-install-1.2.4.zip) and unzip it.
+   - **Mac or Linux:** download [visual-utils-install-1.2.5.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.5/visual-utils-install-1.2.5.zip) and unzip it.
    - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
      the top) and choose **Bash**. Then download and unzip the kit there:
      ```
-     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.4/visual-utils-install-1.2.4.zip
-     unzip -q visual-utils-install-1.2.4.zip -d visual-utils-install-1.2.4
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.5/visual-utils-install-1.2.5.zip
+     unzip -q visual-utils-install-1.2.5.zip -d visual-utils-install-1.2.5
      ```
 2. **Sign in to Azure** in your terminal, as someone with the rights above:
    - **Mac or Linux:** `az login`.
@@ -69,12 +69,12 @@ You need:
 5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
    Downloads:
    ```
-   cd ~/Downloads/visual-utils-install-1.2.4
+   cd ~/Downloads/visual-utils-install-1.2.5
    bash install.sh
    ```
    In Cloud Shell:
    ```
-   cd visual-utils-install-1.2.4
+   cd visual-utils-install-1.2.5
    bash install.sh
    ```
    It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
@@ -99,7 +99,7 @@ Its options are at the top of the file.
 
 ## The read-only role
 
-The site reads Dataverse as the application user you add in step 4, so this role is everything it can do there. It
+The site reads Dataverse as the application user you add in step 7 of Install, so this role is everything it can do there. It
 only reads: the tables its pages show, their definitions, and audit history. It can't create, change, delete, assign
 or share anything.
 
@@ -112,22 +112,25 @@ Power Platform admin center > Environments > (environment) > Settings > Users + 
 **New role**. Name it **MGXRM Viewer**, in the root business unit. Then set **Read** to **Organization** for each of
 these, and leave everything else at None:
 
-| Area | Set Read to Organization on |
-|---|---|
-| Users and teams | Business Unit, Security Role, Team, User |
-| Activities | Activity |
-| Organization | Organization |
-| Tables and columns | Entity, Attribute, Entity Relationship, Entity Key, OptionSet |
-| Apps and customizations | Model-driven App, Canvas App, Site Map, System Form, View |
-| Solutions | Solution, Publisher, Solution Component Summary |
-| Processes and plug-ins | Process, Plug-in Assembly, Plug-in Type, Sdk Message, Sdk Message Processing Step |
-| Configuration | Environment Variable Definition, Connection Reference |
-| Miscellaneous privileges | View Audit History, View Audit Summary, View Audit Partitions |
+| Area | Set Read to Organization on | Privileges (as Read check names them) |
+|---|---|---|
+| Users and teams | Business Unit, Security Role, Team, User | `prvReadBusinessUnit` `prvReadRole` `prvReadTeam` `prvReadUser` |
+| Activities | Activity | `prvReadActivity` |
+| Organization | Organization | `prvReadOrganization` |
+| Tables and columns | Entity, Attribute, Entity Relationship, Entity Key, OptionSet | `prvReadEntity` `prvReadAttribute` `prvReadRelationship` `prvReadEntityKey` `prvReadOptionSet` |
+| Apps and customizations | Model-driven App, Canvas App, Site Map, System Form, View | `prvReadAppModule` `prvReadCanvasApp` `prvReadCustomization` `prvReadSystemForm` `prvReadQuery` |
+| Solutions | Solution, Publisher, Solution Component Summary | `prvReadSolution` `prvReadPublisher` `prvReadmsdyn_solutioncomponentsummary` |
+| Processes and plug-ins | Process, Plug-in Assembly, Plug-in Type, Sdk Message, Sdk Message Processing Step | `prvReadWorkflow` `prvReadPluginAssembly` `prvReadPluginType` `prvReadSdkMessage` `prvReadSdkMessageProcessingStep` |
+| Configuration | Environment Variable Definition, Connection Reference | `prvReadEnvironmentVariableDefinition` `prvReadconnectionreference` |
+| Miscellaneous privileges | View Audit History, View Audit Summary, View Audit Partitions | `prvReadRecordAuditHistory` `prvReadAuditSummary` `prvReadAuditPartitions` |
 
 Some rows share one privilege with other tables, so the editor may tick a few related rows for you (Site Map ticks the
 other customization tables, Solution ticks Solution Component). That's expected. If the new role already has
-anything else set, for example on the SharePoint tables, set it to None. `privileges.txt` lists the same privileges
-by their Dataverse names, and **Read check** on the site tells you if any Read is missing or short of Organization.
+anything else set, for example on the SharePoint tables, set it to None. `privileges.txt` lists the same privileges.
+
+**Read check** on the site checks the role both ways: it flags any Read that's missing or short of Organization, and
+warns if the site's identity holds anything beyond this list, such as a Write privilege or the System Administrator
+role.
 
 ## Who can use the site
 
