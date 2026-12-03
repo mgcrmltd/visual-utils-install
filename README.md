@@ -28,7 +28,8 @@ You need:
     doesn't run in PowerShell or the Command Prompt.
 - **Rights** to create a resource group in the Azure subscription, and to create Entra app registrations.
 - **From your licence** in MGCRM's customer app: your **setup key** (open your licence and choose **Get my setup
-  key**), and your **registry username and password**, which let Azure download the site.
+  key**), and your **registry username and password**, which let Azure download the site (**Get my registry
+  username** and **Get my registry password**). They work while your licence is active.
 - **Optionally, an Entra security group** of the people allowed to use the site. Without one, anyone in your tenant
   can sign in. Giving a group access needs **Microsoft Entra ID P1 or P2** in your tenant (included in Microsoft 365
   E3 and E5, for example), and rights to assign groups to an application, such as the **Application Administrator**
@@ -40,12 +41,12 @@ You need:
 ## Install
 
 1. **Get the kit.**
-   - **Mac or Linux:** download [visual-utils-install-1.2.5.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.5/visual-utils-install-1.2.5.zip) and unzip it.
+   - **Mac or Linux:** download [visual-utils-install-1.2.6.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.6/visual-utils-install-1.2.6.zip) and unzip it.
    - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
      the top) and choose **Bash**. Then download and unzip the kit there:
      ```
-     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.5/visual-utils-install-1.2.5.zip
-     unzip -q visual-utils-install-1.2.5.zip -d visual-utils-install-1.2.5
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.6/visual-utils-install-1.2.6.zip
+     unzip -q visual-utils-install-1.2.6.zip -d visual-utils-install-1.2.6
      ```
 2. **Sign in to Azure** in your terminal, as someone with the rights above:
    - **Mac or Linux:** `az login`.
@@ -62,19 +63,19 @@ You need:
    | `RESOURCE_GROUP` | A name for the Azure resource group the site goes in, e.g. `mgxrm`. Created if it doesn't exist |
    | `LOCATION` | The Azure region, e.g. `uksouth` |
    | `ENVIRONMENTS` | The file from step 3: `environments.json` |
-   | `REGISTRY_USERNAME` | Your registry username, from your licence |
+   | `REGISTRY_USERNAME` | Your registry username, from your licence (**Get my registry username**), e.g. `lic-01006-k7q2xz` |
    | `ALLOWED_GROUP` | Optional: the Object ID of the group allowed in (Entra admin center > Groups > your group > Object ID). Leave it empty to let anyone in your tenant sign in |
 
    The site's image is already named in the kit, so there's nothing to fill in for it.
 5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
    Downloads:
    ```
-   cd ~/Downloads/visual-utils-install-1.2.5
+   cd ~/Downloads/visual-utils-install-1.2.6
    bash install.sh
    ```
    In Cloud Shell:
    ```
-   cd visual-utils-install-1.2.5
+   cd visual-utils-install-1.2.6
    bash install.sh
    ```
    It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
