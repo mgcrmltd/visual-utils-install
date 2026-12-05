@@ -29,6 +29,16 @@ REGISTRY_USERNAME=
 # see "Who can use the site" in the guide.
 ALLOWED_GROUP=
 
+# Optional: the site's size. CPU from 0.25 to 2 in steps of 0.25; memory is twice the CPU in Gi (1 and 2Gi, 2 and 4Gi).
+# Memory matters most: pages are cached in memory. Leave both empty for 0.5 vCPU and 1Gi on a first install, or to keep
+# the size the site has now on an upgrade, including one set in the Azure portal. Set one and the other follows.
+CPU=
+MEMORY=
+
+# Optional: yes keeps the site awake, so the first visit after a quiet spell doesn't wait while it starts (it costs a
+# little more); no lets it sleep. Leave empty for no on a first install, or to keep what the site has now.
+ALWAYS_ON=
+
 # ---- Nothing to change below this line ----------------------------------------------------------------------------
 
 set -euo pipefail
@@ -72,4 +82,12 @@ echo
 args=(--resource-group "$RESOURCE_GROUP" --location "$LOCATION" --environments "$ENVIRONMENTS" --image "$image")
 [[ -z "$setup_key" ]] || args+=(--setup-key "$setup_key")
 [[ -z "$ALLOWED_GROUP" ]] || args+=(--allowed-group "$ALLOWED_GROUP")
+[[ -z "$CPU" ]] || args+=(--cpu "$CPU")
+[[ -z "$MEMORY" ]] || args+=(--memory "$MEMORY")
+case "$ALWAYS_ON" in
+  "") ;;
+  yes) args+=(--always-on) ;;
+  no) args+=(--can-sleep) ;;
+  *) echo "ALWAYS_ON must be yes, no or empty." >&2; exit 1 ;;
+esac
 bash "$here/setup.sh" "${args[@]}"

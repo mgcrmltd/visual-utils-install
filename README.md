@@ -6,7 +6,7 @@ The site runs as an Azure Container App in your own subscription. It reads Datav
 
 In the resource group you choose:
 
-- **Container app** `mgxrm`, one replica, which can sleep when unused.
+- **Container app** `mgxrm`, one replica of 0.5 vCPU and 1 GiB, which can sleep when unused (see [Size](#size)).
 - **Container Apps environment** `mgxrm-env`, with a **Log Analytics workspace** `mgxrm-logs` for its logs (30 days).
 - **Managed identity** `mgxrm-identity`.
 
@@ -41,12 +41,12 @@ You need:
 ## Install
 
 1. **Get the kit.**
-   - **Mac or Linux:** download [visual-utils-install-1.2.6.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.6/visual-utils-install-1.2.6.zip) and unzip it.
+   - **Mac or Linux:** download [visual-utils-install-1.2.7.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.7/visual-utils-install-1.2.7.zip) and unzip it.
    - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
      the top) and choose **Bash**. Then download and unzip the kit there:
      ```
-     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.6/visual-utils-install-1.2.6.zip
-     unzip -q visual-utils-install-1.2.6.zip -d visual-utils-install-1.2.6
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.7/visual-utils-install-1.2.7.zip
+     unzip -q visual-utils-install-1.2.7.zip -d visual-utils-install-1.2.7
      ```
 2. **Sign in to Azure** in your terminal, as someone with the rights above:
    - **Mac or Linux:** `az login`.
@@ -70,12 +70,12 @@ You need:
 5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
    Downloads:
    ```
-   cd ~/Downloads/visual-utils-install-1.2.6
+   cd ~/Downloads/visual-utils-install-1.2.7
    bash install.sh
    ```
    In Cloud Shell:
    ```
-   cd visual-utils-install-1.2.6
+   cd visual-utils-install-1.2.7
    bash install.sh
    ```
    It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
@@ -90,7 +90,8 @@ You need:
 
 To upgrade, get the new kit (step 1), copy your `environments.json` into its folder, fill in the same values at the
 top of its `install.sh`, and run it (step 5). Press Enter at both questions: the site keeps its licence key and
-registry login. The new version of the site comes with the kit.
+registry login. The new version of the site comes with the kit. Then open **Read check**: if the new version reads
+something the role doesn't allow yet, it says so (see [The read-only role](#the-read-only-role)).
 
 To change your environments, edit `environments.json` and run `install.sh` again the same way. Paste a registry
 password only if MGCRM gives you new registry details; `install.sh` then replaces the site's login.
@@ -119,10 +120,11 @@ these, and leave everything else at None:
 | Activities | Activity | `prvReadActivity` |
 | Organization | Organization | `prvReadOrganization` |
 | Tables and columns | Entity, Attribute, Entity Relationship, Entity Key, OptionSet | `prvReadEntity` `prvReadAttribute` `prvReadRelationship` `prvReadEntityKey` `prvReadOptionSet` |
-| Apps and customizations | Model-driven App, Canvas App, Site Map, System Form, View | `prvReadAppModule` `prvReadCanvasApp` `prvReadCustomization` `prvReadSystemForm` `prvReadQuery` |
-| Solutions | Solution, Publisher, Solution Component Summary | `prvReadSolution` `prvReadPublisher` `prvReadmsdyn_solutioncomponentsummary` |
-| Processes and plug-ins | Process, Plug-in Assembly, Plug-in Type, Sdk Message, Sdk Message Processing Step | `prvReadWorkflow` `prvReadPluginAssembly` `prvReadPluginType` `prvReadSdkMessage` `prvReadSdkMessageProcessingStep` |
+| Apps and customizations | Model-driven App, Canvas App, Site Map, System Form, View, System Chart, Web Resource | `prvReadAppModule` `prvReadCanvasApp` `prvReadCustomization` `prvReadSystemForm` `prvReadQuery` `prvReadSavedQueryVisualizations` `prvReadWebResource` |
+| Solutions | Solution, Publisher, Solution Component Summary, Solution Component Definition, Component Layer | `prvReadSolution` `prvReadPublisher` `prvReadmsdyn_solutioncomponentsummary` `prvReadSolutionComponentDefinition` `prvReadmsdyn_componentlayer` |
+| Processes and plug-ins | Process, Plug-in Assembly, Plug-in Type, Sdk Message, Sdk Message Processing Step, Sdk Message Processing Step Image, Service Endpoint | `prvReadWorkflow` `prvReadPluginAssembly` `prvReadPluginType` `prvReadSdkMessage` `prvReadSdkMessageProcessingStep` `prvReadSdkMessageProcessingStepImage` `prvReadServiceEndpoint` |
 | Configuration | Environment Variable Definition, Connection Reference | `prvReadEnvironmentVariableDefinition` `prvReadconnectionreference` |
+| Other components, named on the Dependencies page | Connection Role, Duplicate Detection Rule, Email Template, Entity Map, Field Security Profile, Hierarchy Rule, Mobile Offline Profile, Report, SLA | `prvReadConnectionRole` `prvReadDuplicateRule` `prvReadEmailTemplate` `prvReadEntityMap` `prvReadFieldSecurityProfile` `prvReadHierarchyRule` `prvReadMobileOfflineProfile` `prvReadReport` `prvReadSLA` |
 | Miscellaneous privileges | View Audit History, View Audit Summary, View Audit Partitions | `prvReadRecordAuditHistory` `prvReadAuditSummary` `prvReadAuditPartitions` |
 
 Some rows share one privilege with other tables, so the editor may tick a few related rows for you (Site Map ticks the
@@ -132,6 +134,16 @@ anything else set, for example on the SharePoint tables, set it to None. `privil
 **Read check** on the site checks the role both ways: it flags any Read that's missing or short of Organization, and
 warns if the site's identity holds anything beyond this list, such as a Write privilege or the System Administrator
 role.
+
+Some of these tables only exist with certain Dynamics 365 apps (SLA, for example). If the editor has no row for one,
+skip it: Read check shows it as not in this environment.
+
+**The role changes from time to time**, when the site starts reading something new. After an upgrade, open **Read
+check**: it lists any Read the role is missing. Then either import the kit's new `MgxrmViewer_managed.zip` over the old
+one, or add the missing rows by hand. Role 1.0.3.0 (the first release after Visual Utils 1.2.6) adds Read on System Chart, Web Resource,
+Solution Component Definition, Component Layer, Sdk Message Processing Step Image, Service Endpoint, Connection Role,
+Duplicate Detection Rule, Email Template, Entity Map, Field Security Profile, Hierarchy Rule, Mobile Offline Profile,
+Report and SLA. Without them the Dependencies page can't name some components or show where they came from.
 
 ## Who can use the site
 
@@ -158,6 +170,37 @@ The site reads only the Dataverse environments your licence names, by address or
 
 You never handle licence keys after setup. The setup key starts the site off; from then on it renews its own key every day from `licence.mgcrm-labs.com`, and each key lasts 7 days. Changes you make in the customer app (adding or removing an environment) and renewals of your subscription reach the site within a day. If the site can't renew, for example because outbound traffic to that address is blocked, a banner warns you in the last 3 days and the site stops when its key ends. There is no grace period. The **Licence** page shows what the key covers, when it ends, and when it last renewed.
 
+## Size
+
+The site is one container. A first install gives it 0.5 vCPU and 1 GiB of memory, and lets it sleep when nobody is
+using it, so the first visit after a quiet spell waits a few seconds while it starts. To change that, set `CPU`,
+`MEMORY` and `ALWAYS_ON` in `install.sh` and run it again (or pass `--cpu`, `--memory` and `--always-on` or
+`--can-sleep` to `setup.sh`).
+
+The Container Apps environment the kit creates is consumption only, which allows these sizes, CPU and memory together:
+
+| vCPU | Memory |
+| --- | --- |
+| 0.25 | 0.5Gi |
+| 0.5 | 1Gi (the default) |
+| 0.75 | 1.5Gi |
+| 1 | 2Gi |
+| 1.25 | 2.5Gi |
+| 1.5 | 3Gi |
+| 1.75 | 3.5Gi |
+| 2 | 4Gi (the most) |
+
+Memory is always twice the CPU, so set one and the other follows. Any other pair is refused before anything is
+deployed. Going past 2 vCPU and 4 GiB needs a workload profiles environment, which the kit doesn't create.
+([Azure's sizes](https://learn.microsoft.com/azure/container-apps/containers#allocations).)
+
+**Memory matters most.** Each environment and set of chosen solutions keeps its pages in memory for 15 minutes, so
+more people looking at more solutions need more of it. More CPU helps little: reads from one Dataverse environment
+run one at a time and mostly wait for Dataverse.
+
+**Upgrades keep the size.** Running `install.sh` again with `CPU`, `MEMORY` and `ALWAYS_ON` empty keeps what the site
+has now, including a size set in the Azure portal or with `az containerapp update`.
+
 ## Limits
 
-- **One replica.** Reads are cached in memory and sign-in cookies use in-memory keys, so more replicas would not share them. A restart signs people out.
+- **One replica.** Reads are cached in memory and sign-in cookies use in-memory keys, so more replicas would not share them. A restart signs people out. A bigger site means one bigger container: see [Size](#size), up to 2 vCPU and 4 GiB.

@@ -3,7 +3,8 @@
 # Most people run install.sh, which asks for the values and calls this. To call it directly:
 #
 #   ./setup.sh --resource-group mgxrm --location uksouth --environments environments.json \
-#              [--setup-key <key>] [--allowed-group <group object id>] [--image <image>] [--name mgxrm]
+#              [--setup-key <key>] [--allowed-group <group object id>] [--image <image>] [--name mgxrm] \
+#              [--cpu <vCPU>] [--memory <GiB>Gi] [--always-on | --can-sleep]
 #
 # Needs the Azure CLI, signed in (az login) to the subscription and tenant to install into, as someone who can
 # create resource groups and Entra app registrations. For a private image registry, also set
@@ -13,6 +14,11 @@
 # --image defaults to the image named in this kit's IMAGE file, so an upgrade is: download the new kit, run again.
 # --setup-key is the key from "Get my setup key" in MGCRM's customer app. It's needed on the first install only: from
 # then on the site renews its own key every day (keys last 7 days), and running the script again keeps its key.
+#
+# --cpu and --memory size the site's one container: 0.25 to 2 vCPU in steps of 0.25, with twice as many GiB of memory
+# (0.5 and 1Gi, 1 and 2Gi, up to 2 and 4Gi). Give one and the other follows. --always-on keeps it awake (no wait after a
+# quiet spell); --can-sleep lets it sleep again. A first install without them gets 0.5 vCPU, 1Gi and can sleep; running
+# the script again without them keeps the size the site has, including one set in the Azure portal.
 set -euo pipefail
 
 name=mgxrm
@@ -22,6 +28,9 @@ image=
 environments=
 allowed_group=
 setup_key=
+cpu=
+memory=
+min_replicas=
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -32,6 +41,10 @@ while [[ $# -gt 0 ]]; do
     --environments) environments=$2; shift 2 ;;
     --allowed-group) allowed_group=$2; shift 2 ;;
     --setup-key) setup_key=$2; shift 2 ;;
+    --cpu) cpu=$2; shift 2 ;;
+    --memory) memory=$2; shift 2 ;;
+    --always-on) min_replicas=1; shift ;;
+    --can-sleep) min_replicas=0; shift ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
 done
@@ -47,6 +60,22 @@ done
 guid='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
 [[ -z "$allowed_group" || "$allowed_group" =~ $guid ]] || { echo "--allowed-group must be the group's Object ID, e.g. 3f2b8c1e-5d4a-4f6b-9c7e-2a1d0e9f8b7c" >&2; exit 1; }
 
+# Size: a consumption-only Container Apps environment, as this kit makes, takes 0.25 to 2 vCPU in steps of 0.25 with
+# twice as many GiB of memory. Checked here, before anything is deployed.
+size_rule="Sizes are 0.25 to 2 vCPU in steps of 0.25, with twice as many GiB of memory: 0.5 and 1Gi, 1 and 2Gi, 1.5 and 3Gi, 2 and 4Gi."
+number='^[0-9]+(\.[0-9]+)?$'
+check_size() {   # check_size <cpu> <memory> <where they came from>: prints "cpu memory", normalised (1.0 -> 1, 2 -> 2Gi)
+  local c=$1 m=${2%Gi}
+  [[ $c =~ $number && $m =~ $number ]] || { echo "$3: CPU '$1' and memory '$2' aren't sizes. $size_rule" >&2; return 1; }
+  awk -v c="$c" -v m="$m" 'BEGIN { exit !(c >= 0.25 && c <= 2 && c * 4 == int(c * 4) && m == c * 2) }' ||
+    { echo "$3: $1 vCPU with $2 memory isn't a size the site's Container Apps environment allows. $size_rule" >&2; return 1; }
+  awk -v c="$c" -v m="$m" 'BEGIN { printf "%g %gGi\n", c, m }'
+}
+# Give one and the other follows
+[[ -z $cpu || -n $memory || ! $cpu =~ $number ]] || memory=$(awk -v c="$cpu" 'BEGIN { printf "%gGi", c * 2 }')
+[[ -z $memory || -n $cpu || ! ${memory%Gi} =~ $number ]] || cpu=$(awk -v m="${memory%Gi}" 'BEGIN { printf "%g", m / 2 }')
+if [[ -n $cpu ]]; then read -r cpu memory < <(check_size "$cpu" "$memory" "--cpu and --memory") || exit 1; fi
+
 echo "Subscription: $(az account show --query '[name, id]' -o tsv | paste -sd ' ' -)"
 echo "Image: $image"
 group_exists=$(az group exists --name "$group")
@@ -59,6 +88,23 @@ if [[ -z "$setup_key" && $group_exists == true ]]; then
   [[ -z "$setup_key" ]] || echo "Licence: keeping the site's key"
 fi
 [[ -n "$setup_key" ]] || { echo "Missing the setup key: get it from MGCRM's customer app (open your licence > Get my setup key)." >&2; exit 1; }
+
+# Size on a rerun: whatever the site has now, unless the options say otherwise, so a size set in the Azure portal or with
+# az containerapp update isn't put back to the default. A first install gets 0.5 vCPU, 1Gi, and can sleep.
+if [[ ( -z $cpu || -z $min_replicas ) && $group_exists == true ]]; then
+  current=$(az containerapp list --resource-group "$group" \
+    --query "[?name=='$name'] | [0].properties.template.[containers[0].resources.cpu, containers[0].resources.memory, scale.minReplicas]" -o tsv)
+  read -r site_cpu site_memory site_min <<<"$(paste -sd ' ' - <<<"$current")"
+  if [[ -z $cpu && -n ${site_cpu:-} && $site_cpu != None ]]; then
+    read -r cpu memory < <(check_size "$site_cpu" "$site_memory" "The site's current size") || exit 1
+    echo "Size: keeping the site's $cpu vCPU and $memory"
+  fi
+  [[ -n $min_replicas || ! ${site_min:-} =~ ^[0-9]+$ ]] || min_replicas=$(( site_min > 0 ? 1 : 0 ))
+fi
+cpu=${cpu:-0.5}
+memory=${memory:-1Gi}
+min_replicas=${min_replicas:-0}
+echo "Size: $cpu vCPU, $memory memory, $( (( min_replicas )) && echo "always on" || echo "sleeps when unused")"
 
 # Registry login: the REGISTRY_* settings when given (first install, or new ones from MGCRM); otherwise the login the
 # site already has, so an upgrade needs only a new --image. Without one, Azure couldn't pull a private image.
@@ -169,7 +215,7 @@ az deployment group create \
   --resource-group "$group" --name "$name-site" --template-file "$template" \
   --parameters name="$name" deployApp=true image="$image" \
     dataverseAppClientId="$reader" signInClientId="$signin" licenceKey="$setup_key" \
-    environments=@"$environments" "${registry[@]}" \
+    environments=@"$environments" "${registry[@]}" cpu="$cpu" memory="$memory" minReplicas="$min_replicas" \
   --output none
 
 cat <<EOF
