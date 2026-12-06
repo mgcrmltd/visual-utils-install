@@ -41,12 +41,12 @@ You need:
 ## Install
 
 1. **Get the kit.**
-   - **Mac or Linux:** download [visual-utils-install-1.2.7.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.7/visual-utils-install-1.2.7.zip) and unzip it.
+   - **Mac or Linux:** download [visual-utils-install-1.2.8.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.8/visual-utils-install-1.2.8.zip) and unzip it.
    - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
      the top) and choose **Bash**. Then download and unzip the kit there:
      ```
-     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.7/visual-utils-install-1.2.7.zip
-     unzip -q visual-utils-install-1.2.7.zip -d visual-utils-install-1.2.7
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.8/visual-utils-install-1.2.8.zip
+     unzip -q visual-utils-install-1.2.8.zip -d visual-utils-install-1.2.8
      ```
 2. **Sign in to Azure** in your terminal, as someone with the rights above:
    - **Mac or Linux:** `az login`.
@@ -70,12 +70,12 @@ You need:
 5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
    Downloads:
    ```
-   cd ~/Downloads/visual-utils-install-1.2.7
+   cd ~/Downloads/visual-utils-install-1.2.8
    bash install.sh
    ```
    In Cloud Shell:
    ```
-   cd visual-utils-install-1.2.7
+   cd visual-utils-install-1.2.8
    bash install.sh
    ```
    It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
@@ -128,8 +128,10 @@ these, and leave everything else at None:
 | Miscellaneous privileges | View Audit History, View Audit Summary, View Audit Partitions | `prvReadRecordAuditHistory` `prvReadAuditSummary` `prvReadAuditPartitions` |
 
 Some rows share one privilege with other tables, so the editor may tick a few related rows for you (Site Map ticks the
-other customization tables, Solution ticks Solution Component). That's expected. If the new role already has
-anything else set, for example on the SharePoint tables, set it to None. `privileges.txt` lists the same privileges.
+other customization tables, Solution ticks Solution Component). That's expected. Dataverse puts four SharePoint
+privileges on every new role by itself (Read, Create and Write on SharePoint Data, Read on SharePoint Document), and the
+imported role gets them too. Read check lists them but doesn't count them, so you can leave them. If the role has anything
+else set, set it to None. `privileges.txt` lists the same privileges.
 
 **Read check** on the site checks the role both ways: it flags any Read that's missing or short of Organization, and
 warns if the site's identity holds anything beyond this list, such as a Write privilege or the System Administrator
