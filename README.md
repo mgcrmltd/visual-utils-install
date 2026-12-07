@@ -41,12 +41,12 @@ You need:
 ## Install
 
 1. **Get the kit.**
-   - **Mac or Linux:** download [visual-utils-install-1.2.9.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.9/visual-utils-install-1.2.9.zip) and unzip it.
+   - **Mac or Linux:** download [visual-utils-install-1.2.10.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.10/visual-utils-install-1.2.10.zip) and unzip it.
    - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
      the top) and choose **Bash**. Then download and unzip the kit there:
      ```
-     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.9/visual-utils-install-1.2.9.zip
-     unzip -q visual-utils-install-1.2.9.zip -d visual-utils-install-1.2.9
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.10/visual-utils-install-1.2.10.zip
+     unzip -q visual-utils-install-1.2.10.zip -d visual-utils-install-1.2.10
      ```
 2. **Sign in to Azure** in your terminal, as someone with the rights above:
    - **Mac or Linux:** `az login`.
@@ -70,12 +70,12 @@ You need:
 5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
    Downloads:
    ```
-   cd ~/Downloads/visual-utils-install-1.2.9
+   cd ~/Downloads/visual-utils-install-1.2.10
    bash install.sh
    ```
    In Cloud Shell:
    ```
-   cd visual-utils-install-1.2.9
+   cd visual-utils-install-1.2.10
    bash install.sh
    ```
    It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
