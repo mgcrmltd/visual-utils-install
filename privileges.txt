@@ -1,4 +1,4 @@
-# MGXRM Viewer 1.0.3.0: every privilege the role has, all Read at organisation depth (built by build-role.py)
+# MGXRM Viewer 1.0.4.0: every privilege the role has, all Read at organisation depth (built by build-role.py)
 prvReadActivity
 prvReadAppModule
 prvReadAttribute
@@ -7,6 +7,7 @@ prvReadAuditSummary
 prvReadBusinessUnit
 prvReadCanvasApp
 prvReadConnectionRole
+prvReadCustomAPI
 prvReadCustomization
 prvReadDuplicateRule
 prvReadEmailTemplate

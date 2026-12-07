@@ -41,12 +41,12 @@ You need:
 ## Install
 
 1. **Get the kit.**
-   - **Mac or Linux:** download [visual-utils-install-1.2.8.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.8/visual-utils-install-1.2.8.zip) and unzip it.
+   - **Mac or Linux:** download [visual-utils-install-1.2.9.zip](https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.9/visual-utils-install-1.2.9.zip) and unzip it.
    - **Windows:** sign in to [portal.azure.com](https://portal.azure.com), open **Cloud Shell** (the `>_` button at
      the top) and choose **Bash**. Then download and unzip the kit there:
      ```
-     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.8/visual-utils-install-1.2.8.zip
-     unzip -q visual-utils-install-1.2.8.zip -d visual-utils-install-1.2.8
+     curl -fsSLO https://github.com/mgcrmltd/visual-utils-install/releases/download/v1.2.9/visual-utils-install-1.2.9.zip
+     unzip -q visual-utils-install-1.2.9.zip -d visual-utils-install-1.2.9
      ```
 2. **Sign in to Azure** in your terminal, as someone with the rights above:
    - **Mac or Linux:** `az login`.
@@ -70,12 +70,12 @@ You need:
 5. **Run `install.sh`.** In your terminal, go to the kit's folder and run it. On a Mac, if you unzipped it in
    Downloads:
    ```
-   cd ~/Downloads/visual-utils-install-1.2.8
+   cd ~/Downloads/visual-utils-install-1.2.9
    bash install.sh
    ```
    In Cloud Shell:
    ```
-   cd visual-utils-install-1.2.8
+   cd visual-utils-install-1.2.9
    bash install.sh
    ```
    It asks for your setup key and registry password: paste each one and press Enter. They aren't shown as you paste,
@@ -124,6 +124,7 @@ these, and leave everything else at None:
 | Solutions | Solution, Publisher, Solution Component Summary, Solution Component Definition, Component Layer | `prvReadSolution` `prvReadPublisher` `prvReadmsdyn_solutioncomponentsummary` `prvReadSolutionComponentDefinition` `prvReadmsdyn_componentlayer` |
 | Processes and plug-ins | Process, Plug-in Assembly, Plug-in Type, Sdk Message, Sdk Message Processing Step, Sdk Message Processing Step Image, Service Endpoint | `prvReadWorkflow` `prvReadPluginAssembly` `prvReadPluginType` `prvReadSdkMessage` `prvReadSdkMessageProcessingStep` `prvReadSdkMessageProcessingStepImage` `prvReadServiceEndpoint` |
 | Configuration | Environment Variable Definition, Connection Reference | `prvReadEnvironmentVariableDefinition` `prvReadconnectionreference` |
+| Custom APIs, for Role coverage | Custom API | `prvReadCustomAPI` |
 | Other components, named on the Dependencies page | Connection Role, Duplicate Detection Rule, Email Template, Entity Map, Field Security Profile, Hierarchy Rule, Mobile Offline Profile, Report, SLA | `prvReadConnectionRole` `prvReadDuplicateRule` `prvReadEmailTemplate` `prvReadEntityMap` `prvReadFieldSecurityProfile` `prvReadHierarchyRule` `prvReadMobileOfflineProfile` `prvReadReport` `prvReadSLA` |
 | Miscellaneous privileges | View Audit History, View Audit Summary, View Audit Partitions | `prvReadRecordAuditHistory` `prvReadAuditSummary` `prvReadAuditPartitions` |
 
@@ -145,7 +146,10 @@ check**: it lists any Read the role is missing. Then either import the kit's new
 one, or add the missing rows by hand. Role 1.0.3.0 (the first release after Visual Utils 1.2.6) adds Read on System Chart, Web Resource,
 Solution Component Definition, Component Layer, Sdk Message Processing Step Image, Service Endpoint, Connection Role,
 Duplicate Detection Rule, Email Template, Entity Map, Field Security Profile, Hierarchy Rule, Mobile Offline Profile,
-Report and SLA. Without them the Dependencies page can't name some components or show where they came from.
+Report and SLA. Without them the Dependencies page can't name some components or show where they came from. Role
+1.0.4.0 adds Read on Custom API, for the Coverage page's check of each custom API's execute privilege; the page also
+reads which field security profiles allow each secured column, which follows the Read on Field Security Profile the
+role already has.
 
 ## Who can use the site
 
